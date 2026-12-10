@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101723">
+<title>Lucky Draw · Raffle Studio</title>
+<style>
+  :root { color-scheme:dark; --base:#101723; --ink:#fbf3df; --muted:#b6c0ce; --gold:#f4cf88; --edge:#344153; --soft:#1a2433; --serif:Georgia,'Times New Roman',serif; --ui:Inter,'Segoe UI',Arial,sans-serif; }
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  body { margin:0; background:radial-gradient(ellipse at 50% 42%,#192638 0,transparent 68%),var(--base); color:var(--ink); font:15px/1.5 var(--ui); min-height:100vh }
+  button,input,textarea,select { font:inherit }
+  button { cursor:pointer; color:inherit }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid #9dd4fb; outline-offset:4px }
+  button:disabled { cursor:default; opacity:.53 }
+  button { touch-action:manipulation }
+  .bar { min-height:72px; padding:10px clamp(16px,4vw,72px); border-bottom:1px solid #ffffff19; display:flex; align-items:center; gap:26px }
+  .brand { display:flex; align-items:center; gap:12px; white-space:nowrap; font: bold 23px/1 var(--serif); letter-spacing:-1px }
+  .mark { display:inline-grid; place-items:center; width:34px; height:24px; border:1px solid #ffe1aa; outline:1px solid #e6bd72; outline-offset:2px; background:#efc87c; color:#33291b; font:18px/1 Georgia; transform:rotate(-13deg); border-radius:4px; box-shadow:inset 0 0 0 2px #554329 }
+  .bar nav { display:flex; align-items:center; gap:4px; padding-left:24px; border-left:1px solid var(--edge) }
+  .nav,.iconbtn,.secondary,.primary,.link { border:0; background:none; display:inline-flex; align-items:center; justify-content:center; gap:9px; border-radius:9px; font-weight:600 }
+  .nav { padding:9px 14px; color:var(--muted); font-size:14px }
+  .nav[aria-current="page"] { background:#283241; color:var(--ink) }
+  .tools { margin-left:auto; display:flex; gap:8px; align-items:center }
+  .iconbtn { width:40px; height:40px; border:1px solid var(--edge); background:#182231; font-size:17px }
+  .secondary { background:#202c3b; border:1px solid #425165; padding:9px 15px; color:#f3f0e8 }
+  button:hover:enabled { filter:brightness(1.15) }
+  .primary { background:linear-gradient(150deg,#ffe2a3,#efc377); color:#231e18; padding:12px 25px; border:1px solid #ffe4b2; box-shadow:inset 0 1px #fff7df,0 3px 12px #0003; font-weight:750 }
+  main { width:min(1180px,calc(100% - clamp(28px,9vw,144px))); margin:clamp(20px,3.8vh,44px) auto 32px }
+  .pagehead,.sectionhead,.foot,.dialoghead,.actionrow { display:flex; justify-content:space-between; align-items:center; gap:12px }
+  .pagehead { margin-bottom:18px }
+  h1,h2,h3,p { margin:0 }
+  h1 { font:normal clamp(30px,3vw,44px)/1.1 var(--serif); letter-spacing:-1.5px }
+  .status,.count { color:var(--muted); font-size:13px; display:inline-flex; align-items:center; gap:8px }
+  .status::before { content:""; width:7px; height:7px; border-radius:50%; background:#8fd5bf }
+  body[data-phase="rolling"] .status::before { background:var(--gold) }
+  .stage { isolation:isolate; position:relative; overflow:hidden; border:1px solid #827150; border-radius:20px; background:#101d33; display:grid; place-items:center; min-height:clamp(350px,49vh,590px); padding:32px 22px; box-shadow:0 20px 50px #02091444 }
+  #scenery,#confetti { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1 }
+  #confetti { z-index:3 }
+  .stageinner { width:min(83%,790px); text-align:center; display:flex; align-items:center; flex-direction:column; gap:14px; position:relative }
+  .roundlabel,.stateword { font:650 11px/1.4 var(--ui); text-transform:uppercase; letter-spacing:.22em; color:var(--gold); display:flex; align-items:center; justify-content:center; gap:12px }
+  .roundlabel::before,.roundlabel::after { content:""; width:32px; height:1px; background:linear-gradient(90deg,transparent,#caa66c) }
+  .roundlabel::after { transform:rotate(180deg) }
+  .stateword { color:#ebe0c9; letter-spacing:.15em; font-size:10px; height:17px }
+  .prize { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; max-width:100%; color:#fff1ce; font-size:clamp(16px,2vw,24px); font-weight:650; overflow-wrap:anywhere }
+  .prize img { max-width:min(210px,60vw); height:clamp(52px,10vh,92px); object-fit:contain; border-radius:7px }
+  .marquee { --row:clamp(84px,11vw,130px); width:100%; position:relative; border-block:1px solid #d8bc826b; background:linear-gradient(90deg,transparent,#132640bb 20%,#182e48bb 50%,#132640bb 80%,transparent); box-shadow:inset 0 1px #e7c58310,inset 0 -1px #e7c58310 }
+  .marquee::before,.marquee::after { content:""; width:0; height:0; position:absolute; top:50%; transform:translateY(-50%); border-block:7px solid transparent; z-index:1 }
+  .marquee::before { left:4px; border-left:9px solid var(--gold) }
+  .marquee::after { right:4px; border-right:9px solid var(--gold) }
+  .window { position:relative; height:var(--row); margin:0 clamp(17px,3vw,46px); overflow:hidden }
+  .face { position:absolute; inset:0; display:grid; place-content:center; width:100%; text-align:center; overflow-wrap:anywhere; font:normal clamp(40px,6.2vw,86px)/1.04 var(--serif); letter-spacing:-.045em; color:#fff3d5; text-shadow:0 3px 18px #0006; white-space:pre-wrap }
+  body[data-phase="winner"] .face { color:#ffe1a0 }
+  .motif { color:#e8b968; font:18px/1 var(--serif); letter-spacing:5px }
+  .foot { padding:20px 6px; flex-wrap:wrap }
+  .counts { display:flex; gap:20px; align-items:center }
+  .counts b { color:#f7ecdb; font-weight:700 }
+  .glyph { width:19px; height:19px; flex:none; display:inline-block; vertical-align:middle }
+  .recent,.historybox { border:1px solid var(--edge); border-radius:14px; background:#182230; overflow:hidden }
+  .sectionhead { padding:15px 20px }
+  h2 { font:normal 23px/1.2 var(--serif); letter-spacing:-.6px }
+  .link { color:var(--gold); font-size:13px; padding:6px }
+  .recentbody,.historybody { border-top:1px solid var(--edge) }
+  .empty { color:var(--muted); font-size:14px; padding:20px }
+  .resultrow { display:flex; align-items:center; gap:14px; padding:13px 20px; border-bottom:1px solid #ffffff10 }
+  .resultrow:last-child { border:0 }
+  .roundnum { color:var(--gold); font:italic 21px var(--serif); min-width:28px }
+  .resultname { flex:1; overflow-wrap:anywhere; font-weight:650 }
+  .resultprize { display:flex; align-items:center; justify-content:flex-end; gap:8px; color:var(--muted); font-size:13px; max-width:42%; overflow-wrap:anywhere }
+  .resultprize img { width:40px; height:32px; object-fit:contain; border-radius:3px }
+  dialog { width:min(510px,calc(100% - 24px)); max-height:88dvh; overflow:auto; background:#192433; color:var(--ink); border:1px solid #526174; border-radius:16px; padding:22px; box-shadow:0 24px 90px #0009 }
+  dialog::backdrop { background:#050b16bb }
+  .dialoghead { margin-bottom:16px }
+  .tabs { display:flex; border-bottom:1px solid var(--edge); gap:12px; margin-bottom:16px }
+  .tabs button { color:var(--muted); border:0; border-bottom:2px solid transparent; background:none; padding:8px 4px }
+  .tabs button[aria-pressed="true"] { color:var(--gold); border-color:var(--gold) }
+  label,.fieldtitle { display:block; font-weight:650; margin:14px 0 5px }
+  textarea,input[type=text],input[type=file],select { width:100%; background:#101926; border:1px solid #48576b; border-radius:7px; color:var(--ink); padding:9px 11px }
+  textarea { resize:vertical; min-height:106px }
+  input::file-selector-button { border:0; background:#324156; padding:5px 9px; border-radius:4px; color:var(--ink); margin-right:10px }
+  .hint,.notice { color:var(--muted); font-size:13px; margin-top:6px }
+  .notice { color:#f9cc87 }
+  .preview { margin-top:14px; padding:12px; background:#101c2c; border-radius:8px; color:var(--gold); overflow-wrap:anywhere; display:flex; align-items:center; gap:12px }
+  .preview img { width:72px; height:54px; object-fit:contain }
+  .actionrow { border-top:1px solid var(--edge); padding-top:15px; margin-top:18px }
+  body.present .bar nav,body.present #setup,body.present .recent,body.present .brand,body.present .pagehead h1 { display:none }
+  body.present .bar { position:absolute; right:8px; top:6px; z-index:4; border:0; padding:0; min-height:0 }
+  body.present main { margin:14px auto; width:96% }
+  body.present .stage { min-height:calc(100dvh - 150px) }
+  body.present .stageinner { width:min(84%,1200px) }
+  body.present .marquee { --row:clamp(100px,22vh,250px) }
+  body.present .face { font-size:clamp(52px,8vw,146px) }
+  @media(max-width:680px) {
+    .bar { gap:10px; padding:10px 12px; flex-wrap:wrap }
+    .bar nav { padding-left:0; border:0; gap:0 }
+    .brand { font-size:20px; gap:8px }
+    .nav { padding:8px }
+    .tools { gap:5px }
+    .tools .iconbtn { width:34px; height:34px }
+    .tools .secondary { padding:7px 9px }
+    .stage { padding:24px 12px; border-radius:12px }
+    .stageinner { width:90% }
+    .counts { gap:10px }
+    .foot { padding:15px 0 }
+  }
+  @media(max-width:480px) {
+    .bar nav { order:3; width:100%; border-top:1px solid #ffffff10; padding-top:4px }
+    main { width:calc(100% - 24px) }
+    .stage { min-height:325px }
+    .pagehead { margin-bottom:12px }
+    .counts { gap:10px }
+    .foot .primary { padding:11px 14px }
+    .sectionhead,.resultrow,.empty { padding:12px }
+  }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important } }
+</style>
+</head>
+<body data-phase="ready">
+<header class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true">✦</span> Lucky Draw</div>
+  <nav aria-label="Views"><button class="nav" id="stageTab" aria-current="page">Stage</button><button class="nav" id="historyTab">History</button></nav>
+  <div class="tools">
+    <button class="iconbtn" id="sound" aria-label="Mute sound" title="Mute sound"><canvas class="glyph" data-icon="sound" aria-hidden="true"></canvas></button>
+    <button class="iconbtn" id="full" aria-label="Enter full screen" title="Enter full screen"><canvas class="glyph" data-icon="full" aria-hidden="true"></canvas></button>
+    <button class="secondary" id="setup"><canvas class="glyph" data-icon="settings" aria-hidden="true"></canvas>Draw setup</button>
+  </div>
+</header>
+<main>
+  <section id="stagePage" aria-labelledby="stageHeading">
+    <div class="pagehead"><h1 id="stageHeading">Draw stage</h1><span class="status" id="status">Awaiting entrants</span></div>
+    <div class="stage" id="stage">
+      <canvas id="scenery" aria-hidden="true"></canvas>
+      <div class="stageinner">
+        <div class="roundlabel" id="round">Round 01</div>
+        <div class="prize" id="stagePrize" hidden><img id="stageImage" alt="Prize" hidden><span id="stageText"></span></div>
+        <div class="motif" aria-hidden="true">✧ ✦ ✧</div>
+        <div class="marquee"><div class="window" id="reel" aria-hidden="true"><div class="face">Who will win?</div></div></div>
+        <div class="stateword" id="stageState">Waiting for entrants</div>
+      </div>
+      <canvas id="confetti" aria-hidden="true"></canvas>
+    </div>
+    <div class="foot"><div class="counts">
+      <span class="count"><canvas class="glyph" data-icon="people" aria-hidden="true"></canvas><span><b id="eligible">0</b> eligible</span></span>
+      <span class="count"><canvas class="glyph" data-icon="trophy" aria-hidden="true"></canvas><span><b id="totalDraws">0</b> drawn</span></span>
+    </div><button class="primary" id="action">Add entrants</button></div>
+    <div class="recent"><div class="sectionhead"><h2>Latest winner</h2><button class="link" id="viewHistory">View history →</button></div><div class="recentbody" id="latest"></div></div>
+  </section>
+  <section id="historyPage" hidden aria-labelledby="historyHeading"><div class="pagehead"><h1 id="historyHeading">Draw history</h1><button class="secondary" id="back">Back to stage</button></div><div class="historybox" id="historyList"></div></section>
+  <p id="announce" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden"></p>
+  <p id="pageNotice" class="notice" role="status"></p>
+</main>
+<dialog id="settings" aria-labelledby="setupTitle"><div class="dialoghead"><h2 id="setupTitle">Draw setup</h2><button class="iconbtn" id="close" aria-label="Close setup">×</button></div>
+  <div class="tabs" aria-label="Setup sections"><button id="rosterTab" aria-pressed="true">Entrants</button><button id="prizeTab" aria-pressed="false">Prize</button></div>
+  <div id="rosterPanel">
+    <label for="rosterFile">Import a name list</label><input type="file" id="rosterFile" accept=".txt,text/plain"><p class="hint">Choose employees.txt or paste one name per line below.</p>
+    <label for="names">Participant names</label><textarea id="names" rows="5" spellcheck="false"></textarea><p id="rosterStats" class="hint" aria-live="polite"></p><p id="wonHint" class="hint" hidden></p>
+    <label for="rule">Winner eligibility</label><select id="rule"><option value="once">One win per person</option><option value="repeat">Allow repeat winners</option></select><p class="hint" id="ruleHint">This rule is locked after the first draw.</p>
+  </div>
+  <div id="prizePanel" hidden>
+    <label for="prizeTitle">Prize text</label><input type="text" id="prizeTitle" placeholder="e.g. Weekend getaway">
+    <label for="prizeFile">Prize image</label><input type="file" id="prizeFile" accept="image/*">
+    <p class="hint">Use text, an image, or both. Leave both blank for a name-only draw.</p>
+    <div id="altField" hidden><label for="prizeAlt">Image description</label><input type="text" id="prizeAlt" placeholder="e.g. Silver wireless headphones" aria-describedby="altHint"><p class="hint" id="altHint">Read aloud by screen readers. Needed when there is no prize text.</p></div>
+    <div class="preview" id="preview" hidden><img id="previewImage" alt="Prize preview" hidden><span id="previewText"></span></div><button class="link" id="removeImage" hidden>Remove image</button>
+  </div>
+  <p class="notice" id="setupNotice" role="status"></p>
+  <div class="actionrow"><button class="link" id="newSession" hidden>New session</button><button class="primary" id="save" style="margin-left:auto">Save setup</button></div>
+</dialog>
+<dialog id="confirmReset" aria-labelledby="resetTitle"><h2 id="resetTitle">Start a new session?</h2><p class="hint">This clears the prize and winner history. Your participant list stays ready for the next draw.</p><div class="actionrow"><button class="secondary" id="cancelReset">Keep session</button><button class="primary" id="reset">Start new session</button></div></dialog>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const emptyPrize = () => ({text:'',image:'',alt:''});
+const model = {names:[], rule:'once', prize:emptyPrize(), history:[], phase:'ready', muted:false};
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const keyOf = name => name.normalize('NFC').toLowerCase();
+const roundNumber = n => String(n).padStart(2,'0');
+function parseNames(value) {
+  const unique = new Map();
+  let duplicates = 0;
+  for (const line of value.split(/\r\n|[\n\r]/)) {
+    const name = line.trim();
+    if (!name) continue;
+    const key = keyOf(name);
+    if (unique.has(key)) duplicates++;
+    else unique.set(key,name);
+  }
+  return {names:[...unique.values()],duplicates};
+}
+function eligibleNames() {
+  if (model.rule === 'repeat') return model.names;
+  const previous = new Set(model.history.map(entry => keyOf(entry.name)));
+  return model.names.filter(name => !previous.has(keyOf(name)));
+}
+// Under the one-win rule, past winners are kept out of the editable list so a
+// spelling correction can never turn a winner back into a new, eligible entrant.
+function lockedWinners() {
+  if (model.rule !== 'once' || !model.history.length) return [];
+  const won = new Set(model.history.map(entry => keyOf(entry.name)));
+  return model.names.filter(name => won.has(keyOf(name)));
+}
+function rosterFromEditor() {
+  const locked = lockedWinners(), lockedKeys = new Set(locked.map(keyOf));
+  const typed = parseNames(el('names').value).names.filter(name => !lockedKeys.has(keyOf(name)));
+  return [...typed, ...locked];
+}
+function randomIndex(count) {
+  const span = 0x100000000, limit = span - (span % count), buf = new Uint32Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return buf[0] % count;
+}
+function updateImage(img,url) {
+  img.hidden = !url;
+  if (url) img.src = url;
+  else img.removeAttribute('src');
+}
+// With a caption the image is decorative; without one it must carry the description.
+const prizeAlt = prize => prize.alt || (prize.text ? '' : 'Prize image');
+function putPrize(box,img,label,prize) {
+  box.hidden = !prize.image && !prize.text;
+  updateImage(img,prize.image); img.alt = prizeAlt(prize);
+  label.textContent = prize.text;
+}
+function historyRows(box,entries) {
+  box.replaceChildren();
+  if (!entries.length) {
+    const p = document.createElement('p'); p.className='empty'; p.textContent='Winners will appear here after the first draw.'; box.append(p); return;
+  }
+  for (const entry of entries) {
+    const row=document.createElement('div'), num=document.createElement('span'), name=document.createElement('span'), prize=document.createElement('span');
+    row.className='resultrow'; num.className='roundnum'; num.textContent=roundNumber(entry.round); num.setAttribute('aria-label','Round '+entry.round);
+    name.className='resultname'; name.textContent=entry.name; prize.className='resultprize';
+    if (entry.prize.image) { const img=new Image(); img.alt=prizeAlt(entry.prize); img.src=entry.prize.image; prize.append(img); }
+    prize.append(document.createTextNode(entry.prize.text));
+    row.append(num,name,prize); box.append(row);
+  }
+}
+function showHistory(visible) {
+  if (model.phase==='rolling') return;
+  el('historyPage').hidden=!visible; el('stagePage').hidden=visible;
+  el(visible?'historyTab':'stageTab').setAttribute('aria-current','page');
+  el(visible?'stageTab':'historyTab').removeAttribute('aria-current');
+  if (visible) historyRows(el('historyList'),model.history.slice().reverse());
+}
+function sync() {
+  const rolling=model.phase==='rolling', won=model.phase==='winner', pool=eligibleNames().length;
+  const exhausted=model.names.length>0 && !pool;
+  document.body.dataset.phase=model.phase;
+  el('eligible').textContent=pool; el('totalDraws').textContent=model.history.length;
+  el('round').textContent='Round '+roundNumber(model.history.length+(won?0:1));
+  el('status').textContent=rolling?'Drawing':exhausted?'All entrants have won':won?'Winner drawn':pool?'Ready to draw':'Awaiting entrants';
+  el('stageState').textContent=rolling?'Drawing a winner':won?'Winner':pool?'Ready to draw':'Waiting for entrants';
+  const action=el('action');
+  action.disabled=rolling;
+  action.textContent=rolling?'Drawing…':exhausted?'New session':won?'Next prize':pool?'Draw winner':'Add entrants';
+  for (const id of ['setup','historyTab','viewHistory']) el(id).disabled=rolling;
+  putPrize(el('stagePrize'),el('stageImage'),el('stageText'),model.prize);
+  historyRows(el('latest'),model.history.slice(-1));
+}
+let draftImage='', importVersion=0, imageVersion=0, loadingRoster=false, loadingImage=false;
+function canSave() { el('save').disabled=loadingRoster||loadingImage; }
+function rosterStats() {
+  const list=parseNames(el('names').value), locked=lockedWinners(), lockedKeys=new Set(locked.map(keyOf));
+  const repeats=list.names.filter(name=>lockedKeys.has(keyOf(name))).length, open=list.names.length-repeats;
+  let suffix=list.duplicates?' · '+list.duplicates+' duplicate '+(list.duplicates===1?'entry':'entries')+' combined':'';
+  if (repeats) suffix+=' · '+repeats+' already won, '+(repeats===1?'stays':'stay')+' excluded';
+  el('rosterStats').textContent=open+' unique '+(open===1?'entrant':'entrants')+suffix;
+  const hint=el('wonHint'); hint.hidden=!locked.length;
+  if (locked.length) {
+    const shown=locked.slice(0,5).join(', '), more=locked.length>5?' (+ '+(locked.length-5)+' more)':'';
+    hint.textContent=locked.length+' previous '+(locked.length===1?'winner is':'winners are')+' kept out of this list and cannot win again: '+shown+more+'.';
+  }
+}
+function preview() {
+  putPrize(el('preview'),el('previewImage'),el('previewText'),{text:el('prizeTitle').value.trim(),image:draftImage,alt:el('prizeAlt').value.trim()});
+  el('removeImage').hidden=!draftImage; el('altField').hidden=!draftImage;
+}
+function settingsTab(prize) {
+  el('rosterPanel').hidden=prize; el('prizePanel').hidden=!prize;
+  el('rosterTab').setAttribute('aria-pressed',String(!prize)); el('prizeTab').setAttribute('aria-pressed',String(prize));
+}
+function openSetup(prize=false) {
+  if (model.phase==='rolling') return;
+  const lockedKeys=new Set(lockedWinners().map(keyOf));
+  el('names').value=model.names.filter(name=>!lockedKeys.has(keyOf(name))).join('\n'); el('rule').value=model.rule; el('rule').disabled=!!model.history.length;
+  el('ruleHint').textContent=model.history.length?'Start a new session to change this rule.':'This rule is locked after the first draw.';
+  el('newSession').hidden=!model.history.length;
+  el('prizeTitle').value=model.prize.text; el('prizeAlt').value=model.prize.alt||''; draftImage=model.prize.image;
+  el('rosterFile').value=''; el('prizeFile').value=''; el('setupNotice').textContent='';
+  el('prizeTab').disabled=model.phase==='winner';
+  loadingRoster=loadingImage=false; canSave(); rosterStats(); preview(); settingsTab(prize);
+  el('settings').showModal();
+}
+el('settings').addEventListener('close',()=>{importVersion++; imageVersion++;});
+el('close').onclick=()=>el('settings').close();
+el('rosterTab').onclick=()=>settingsTab(false); el('prizeTab').onclick=()=>settingsTab(true);
+// Clearing the file input lets the host pick the same file again to restore the list.
+el('names').oninput=()=>{importVersion++; loadingRoster=false; el('rosterFile').value=''; canSave(); rosterStats();};
+el('prizeTitle').oninput=preview; el('prizeAlt').oninput=preview;
+el('rosterFile').onchange=async e=>{
+  const file=e.target.files[0], version=++importVersion;
+  loadingRoster=!!file; canSave(); if (!file) return;
+  try {
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const encoding=bytes[0]===255 && bytes[1]===254?'utf-16le':bytes[0]===254 && bytes[1]===255?'utf-16be':'utf-8';
+    const value=new TextDecoder(encoding,{fatal:true}).decode(bytes);
+    if (version===importVersion) { el('names').value=value; rosterStats(); el('setupNotice').textContent=''; }
+  } catch { if (version===importVersion) el('setupNotice').textContent='Could not read that text file. Paste the names or choose a UTF-8 text file.'; }
+  finally { if (version===importVersion) {loadingRoster=false; canSave();} }
+};
+el('prizeFile').onchange=async e=>{
+  const file=e.target.files[0],version=++imageVersion;
+  loadingImage=!!file; canSave(); if (!file) return;
+  try {
+    const data=await new Promise((resolve,reject)=>{const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file);});
+    const image=new Image(); image.src=data; await image.decode();
+    if (version===imageVersion) {
+      draftImage=data;
+      if (!el('prizeAlt').value.trim()) el('prizeAlt').value=file.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+      preview(); el('setupNotice').textContent='';
+    }
+  } catch { if (version===imageVersion) el('setupNotice').textContent='Could not open that image. Choose a PNG, JPEG, or WebP file.'; }
+  finally {if (version===imageVersion) { loadingImage=false; canSave(); }}
+};
+el('removeImage').onclick=()=>{imageVersion++; loadingImage=false; canSave(); draftImage=''; el('prizeFile').value=''; el('prizeAlt').value=''; preview();};
+el('save').onclick=()=>{
+  model.names=rosterFromEditor();
+  if (!model.history.length) model.rule=el('rule').value;
+  if (model.phase!=='winner') model.prize={text:el('prizeTitle').value.trim(),image:draftImage,alt:draftImage?el('prizeAlt').value.trim():''};
+  el('settings').close(); sync();
+};
+el('setup').onclick=()=>openSetup();
+el('newSession').onclick=()=>el('confirmReset').showModal();
+el('cancelReset').onclick=()=>el('confirmReset').close();
+el('reset').onclick=()=>{
+  el('confirmReset').close();
+  // Keep the list the host can see (including unsaved edits); run before history is cleared so locked winners merge back in.
+  if (el('settings').open) { model.names=rosterFromEditor(); el('settings').close(); }
+  el('historyList').replaceChildren();
+  stopConfetti(); model.history=[]; model.prize=emptyPrize(); model.phase='ready'; model.rule='once';
+  el('announce').textContent='New session started.'; setFace('Who will win?'); showHistory(false); sync(); openSetup();
+};
+el('historyTab').onclick=el('viewHistory').onclick=()=>showHistory(true);
+el('stageTab').onclick=el('back').onclick=()=>showHistory(false);
+// All stage artwork and sound are generated locally.
+function surface(canvas,width,height) {
+  const scale=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(width*scale)); canvas.height=Math.max(1,Math.round(height*scale));
+  const ctx=canvas.getContext('2d'); ctx.setTransform(scale,0,0,scale,0,0); return ctx;
+}
+function paintIcon(canvas) {
+  const ctx=surface(canvas,19,19); ctx.scale(19/24,19/24);
+  ctx.strokeStyle=getComputedStyle(canvas).color; ctx.lineWidth=1.65; ctx.lineCap='round'; ctx.lineJoin='round';
+  const paths={
+    settings:'M3 6h6m5 0h7M3 17h11m5 0h2M9 3v6h5V3zM14 14v6h5v-6z',
+    full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+    exit:'M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5',
+    sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+    muted:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6l-6 6',
+    people:'M3 20v-2c0-3 3-5 6-5s6 2 6 5v2M13.5 4.7c4-1 6.5 4.7 2.5 6.4m1 3c3 0 4 2 4 4v2M12.5 7.5a3.5 3.5 0 1 0-7 0 3.5 3.5 0 1 0 7 0',
+    trophy:'M7 3h10v5c0 4-2 7-5 7s-5-3-5-7zM7 5H3v3c0 3 2 5 5 5m9-8h4v3c0 3-2 5-5 5m-4 2v4m-4 2h8m-6-2h4'
+  };
+  ctx.stroke(new Path2D(paths[canvas.dataset.icon]));
+}
+document.querySelectorAll('.glyph').forEach(paintIcon);
+function drawScenery() {
+  const canvas=el('scenery'), w=canvas.clientWidth,h=canvas.clientHeight;
+  if (!w || !h) return;
+  const c=surface(canvas,w,h);
+  const background=c.createRadialGradient(w*.5,h*.35,0,w*.5,h*.55,w*.69);
+  background.addColorStop(0,'#293e5b'); background.addColorStop(.58,'#12223d'); background.addColorStop(1,'#090e1d');
+  c.fillStyle=background; c.fillRect(0,0,w,h);
+  // Narrow rays and the fan motifs echo the engraved lines on a vintage ticket.
+  c.save(); c.translate(w*.5,h*1.3);
+  for (let i=0;i<48;i++) {
+    const angle=Math.PI+(i/48)*Math.PI;
+    c.beginPath(); c.moveTo(0,0); c.arc(0,0,w+h,angle,angle+.023); c.closePath(); c.fillStyle='#fae3ab04'; c.fill();
+  }
+  c.restore();
+  for (const flip of [false,true]) {
+    c.save(); if(flip){c.translate(w,0);c.scale(-1,1);}
+    const span=Math.min(w*.22,h*.56);
+    for (let i=0;i<12;i++) {
+      c.beginPath(); c.moveTo(0,h*(.34+i*.013)); c.quadraticCurveTo(span*(.54+i*.036),h*.27,span*(.48+i*.067),0);
+      c.strokeStyle=i===0||i===11?'#d5b27679':'#b6a17430'; c.lineWidth=i===0||i===11?1.4:1; c.stroke();
+    }
+    for(let i=0;i<6;i++) {
+      c.beginPath(); c.moveTo(0,h*.62+i*5); c.quadraticCurveTo(span*.28,h*.77,span*(.32+i*.05),h); c.strokeStyle='#ba9d6730'; c.stroke();
+    }
+    c.restore();
+  }
+  const stars=[[.11,.35,3],[.19,.68,4],[.29,.22,2],[.24,.83,2],[.38,.1,2],[.73,.2,3],[.84,.46,4],[.91,.72,2],[.65,.84,3],[.44,.85,1.5],[.14,.56,1.5],[.77,.69,2]];
+  for(const [x,y,r] of stars) {
+    c.fillStyle='#f2d69b92'; c.beginPath(); c.moveTo(w*x,h*y-r*1.5); c.quadraticCurveTo(w*x,h*y,w*x+r,h*y);
+    c.quadraticCurveTo(w*x,h*y,w*x,h*y+r*1.5); c.quadraticCurveTo(w*x,h*y,w*x-r,h*y); c.quadraticCurveTo(w*x,h*y,w*x,h*y-r*1.5); c.fill();
+  }
+  for(const inset of [9,17]) {
+    c.beginPath(); c.roundRect(inset,inset,w-inset*2,h-inset*2,inset===9?12:8);
+    c.strokeStyle=inset===9?'#b99b6659':'#b99b6633'; c.lineWidth=1; c.stroke();
+  }
+  const lamps=(length,fixed,vertical)=>{
+    const n=Math.max(2,Math.round((length-60)/43));
+    for(let i=0;i<=n;i++) {
+      const pos=30+(length-60)*i/n, x=vertical?fixed:pos,y=vertical?pos:fixed;
+      const halo=c.createRadialGradient(x,y,0,x,y,6);
+      halo.addColorStop(0,'#ffedbb'); halo.addColorStop(.24,'#f4cf83'); halo.addColorStop(.45,'#d8a35662'); halo.addColorStop(1,'#d8a35600');
+      c.fillStyle=halo; c.fillRect(x-6,y-6,12,12);
+    }
+  };
+  lamps(w,13,false); lamps(w,h-13,false); lamps(h,13,true); lamps(h,w-13,true);
+}
+function fitFace(face) {
+  const win=el('reel'); if (!win.clientWidth) return;
+  face.style.fontSize=''; const base=parseFloat(getComputedStyle(face).fontSize);
+  let size=base;
+  while ((face.scrollHeight>win.clientHeight+1||face.scrollWidth>win.clientWidth+1) && size>10) {
+    size=Math.max(10,Math.floor(size*.88)); face.style.fontSize=size+'px';
+  }
+}
+function setFace(name,duration=0) {
+  const reel=el('reel'), old=reel.lastElementChild, face=document.createElement('div');
+  face.className='face'; face.textContent=name;
+  if (!old || !duration || motion.matches) { reel.replaceChildren(face); fitFace(face); return; }
+  reel.replaceChildren(old,face); fitFace(face);
+  const timing={duration,easing:'cubic-bezier(.18,.72,.35,1)',fill:'forwards'};
+  old.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)',opacity:.18}],timing).onfinish=()=>old.remove();
+  face.animate([{transform:'translateY(100%)',opacity:.35},{transform:'translateY(0)',opacity:1}],timing);
+}
+new ResizeObserver(()=>{ drawScenery(); const face=el('reel').lastElementChild; if(face) fitFace(face); }).observe(el('stage'));
+let audioCtx,master;
+function audioReady() {
+  try {
+    if (!audioCtx) { audioCtx=new AudioContext(); master=audioCtx.createGain(); master.gain.value=model.muted?0:.65; master.connect(audioCtx.destination); }
+    if (audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+  } catch { /* Visual draws also work on systems without audio output. */ }
+}
+function tone(freq,end,duration,volume,type='sine',delay=0) {
+  if (!master || model.muted || audioCtx.state!=='running') return;
+  const start=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(), envelope=audioCtx.createGain();
+  osc.type=type; osc.frequency.setValueAtTime(freq,start); osc.frequency.exponentialRampToValueAtTime(end,start+duration);
+  envelope.gain.setValueAtTime(.0001,start); envelope.gain.exponentialRampToValueAtTime(volume,start+.006);
+  envelope.gain.exponentialRampToValueAtTime(.0001,start+duration); osc.connect(envelope); envelope.connect(master);
+  osc.onended=()=>{osc.disconnect();envelope.disconnect();}; osc.start(start); osc.stop(start+duration+.01);
+}
+function tick(progress) {
+  tone(530+140*progress,280,.042,.115,'triangle');
+  tone(118,52,.105,.20);
+  if (progress>.5) tone(92,46,.075,.095,'triangle',.045);
+}
+function fanfare() {
+  for(const [i,note] of [392,494,587,784].entries()) {tone(note,note,.19+i*.07,.16,'triangle',i*.115);}
+  for(const note of [392,494,587,784]) tone(note,note,.82,.057,'sine',.54);
+}
+el('sound').onclick=()=>{
+  model.muted=!model.muted; audioReady();
+  if(master) master.gain.setTargetAtTime(model.muted?0:.65,audioCtx.currentTime,.01);
+  const button=el('sound'), icon=button.firstElementChild;
+  button.title=model.muted?'Unmute sound':'Mute sound'; button.setAttribute('aria-label',button.title);
+  icon.dataset.icon=model.muted?'muted':'sound'; paintIcon(icon);
+};
+el('full').onclick=async()=>{
+  try { if(document.fullscreenElement) await document.exitFullscreen(); else { if(model.phase!=='rolling') showHistory(false); await document.documentElement.requestFullscreen(); } }
+  catch { el('pageNotice').textContent='Full screen is unavailable in this window. Open Raffle.html directly in Edge or Chrome.'; }
+};
+document.addEventListener('fullscreenchange',()=>{
+  const full=!!document.fullscreenElement,button=el('full');
+  document.body.classList.toggle('present',full); button.title=full?'Exit full screen':'Enter full screen'; button.setAttribute('aria-label',button.title);
+  button.firstElementChild.dataset.icon=full?'exit':'full'; paintIcon(button.firstElementChild);
+});
+let confettiFrame=0;
+function stopConfetti() {
+  cancelAnimationFrame(confettiFrame); const canvas=el('confetti'), ctx=canvas.getContext('2d');
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+function celebrate() {
+  stopConfetti(); if(motion.matches) return;
+  const canvas=el('confetti'),w=canvas.clientWidth,h=canvas.clientHeight,ctx=surface(canvas,w,h);
+  const colors=['#ffe09e','#f18d77','#94dbc8','#e9b8dd','#96baf7'];
+  const pieces=Array.from({length:110},(_,i)=>{
+    const side=i%2===0?1:-1;
+    return {x:side===1?w*.06:w*.94,y:h*(.45+Math.random()*.32),vx:side*w*(.10+Math.random()*.29),vy:-h*(.62+Math.random()*.78),size:3+Math.random()*5,spin:Math.random()*9+2,angle:Math.random()*6,color:colors[i%colors.length]};
+  });
+  const start=performance.now();
+  function frame(now) {
+    const t=(now-start)/1000; ctx.clearRect(0,0,w,h);
+    if(t>3.6||motion.matches) return;
+    for(const p of pieces) {
+      const x=p.x+p.vx*t,y=p.y+p.vy*t+h*.51*t*t;
+      if(y>h+15||y< -15) continue;
+      ctx.save();ctx.translate(x,y);ctx.rotate(p.angle+t*p.spin);ctx.fillStyle=p.color;
+      ctx.fillRect(-p.size/2,-p.size/2,p.size*Math.cos(p.angle+t*4),p.size*1.8);ctx.restore();
+    }
+    confettiFrame=requestAnimationFrame(frame);
+  }
+  confettiFrame=requestAnimationFrame(frame);
+}
+function startDraw() {
+  if(model.phase!=='ready') return;
+  const pool=eligibleNames();
+  if(!pool.length) return;
+  audioReady();
+  const winner=pool[randomIndex(pool.length)], prize={...model.prize};
+  model.phase='rolling'; sync(); el('announce').textContent='Drawing a winner.';
+  const start=performance.now(), duration=motion.matches?2600:6100;
+  let previous=-1;
+  function step() {
+    const elapsed=performance.now()-start;
+    if(elapsed>=duration) {
+      model.history.push({round:model.history.length+1,name:winner,prize});
+      model.phase='winner'; setFace(winner,motion.matches?0:200); sync(); fanfare(); celebrate();
+      el('announce').textContent='Winner: '+winner+((prize.text||prize.alt)?' wins '+(prize.text||prize.alt):'')+'.'; return;
+    }
+    let idx;
+    if(previous<0||pool.length<2) idx=randomIndex(pool.length);
+    else { idx=randomIndex(pool.length-1); if(idx>=previous) idx++; }
+    previous=idx;
+    const progress=elapsed/duration, interval=motion.matches?650:78+560*Math.pow(progress,3.5);
+    setFace(pool[idx],motion.matches?0:Math.min(230,interval*.88)); tick(progress);
+    setTimeout(step,Math.min(interval,duration-elapsed)+1);
+  }
+  step();
+}
+el('action').onclick=()=>{
+  if(model.phase==='rolling') return;
+  if(model.names.length && !eligibleNames().length) { el('confirmReset').showModal(); return; }
+  if(model.phase==='winner') {
+    stopConfetti(); model.phase='ready'; model.prize=emptyPrize(); setFace('Who will win?'); sync(); openSetup(true); return;
+  }
+  if(model.names.length) startDraw(); else openSetup();
+};
+sync(); drawScenery();
+</script>
+</body>
+</html>
