@@ -167,6 +167,51 @@
   .notice .link { padding:4px 8px }
   #confirmReset h2 { margin-bottom:8px }
 
+  /* Draw type: Name Randomizer (the reel stage) or Wheel of Fortune */
+  .pagehead { flex-wrap:wrap }
+  .titlerow { display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; min-width:0 }
+  .drawtype { display:inline-flex; gap:3px; padding:3px; border:1px solid var(--field); border-radius:12px; background:#fff }
+  .drawtype label { position:relative; margin:0; display:inline-flex; align-items:center; min-height:34px; padding:5px 14px; border-radius:9px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; white-space:nowrap }
+  .drawtype input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+  .drawtype label:has(input:checked) { background:var(--navy); color:#fff }
+  .drawtype label:has(input:focus-visible) { outline:3px solid var(--blue); outline-offset:2px }
+  .drawtype label:has(input:disabled) { opacity:.55; cursor:default }
+  .drawtype input:disabled { cursor:default }
+
+  /* Wheel of Fortune: a 16:9 holiday slide. Text scales with the slide width (cqi). */
+  .wheelwrap { display:flex; justify-content:center }
+  .wheelstage { --cream:#FFF0C6; --gilt:#EDBD52; container-type:inline-size; position:relative; isolation:isolate; overflow:hidden; width:min(100%,max(760px,calc((100dvh - 190px)*16/9))); aspect-ratio:16/9; border-radius:16px; background:radial-gradient(110% 95% at 30% 42%,#1A426C 0%,#15365B 35%,#08172D 100%); color:var(--cream); font-family:Calibri,Carlito,Arial,sans-serif }
+  .wheelstage button:focus-visible { outline-color:var(--cream) }
+  .wheelframe { position:absolute; inset:max(8px,1.1cqi); border:1px solid #EDBD52b3; border-radius:4px; pointer-events:none }
+  .wheelgrid { position:absolute; inset:0; display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:4cqi; padding:3.2cqi 5cqi 3.2cqi 4cqi }
+  .wheelcol { display:flex; flex-direction:column; align-items:center; gap:1.4cqi; min-width:0 }
+  .wheelsvg { display:block; width:min(100%,41cqi); height:auto; overflow:visible }
+  .wheelsvg text { font-family:Calibri,Carlito,Arial,sans-serif; font-weight:700; pointer-events:none }
+  .wheelsvg .seg path { stroke:#06142A; stroke-width:1.5; transition:opacity .45s }
+  .wheelsvg .seg text { transition:opacity .45s }
+  .wheelsvg .decided .seg:not(.hit) path,.wheelsvg .decided .seg:not(.hit) text { opacity:.42 }
+  .wheelsvg .hitline { fill:none; stroke:#FFF0C6; stroke-width:4; stroke-linejoin:round }
+  .wheelkey { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 2.2cqi; margin:0; font-size:max(12px,1.05cqi); color:#DCE6F1 }
+  .wheelpanel { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:1.5cqi }
+  .wheelstage .wtitle { margin:0; font:400 max(34px,5cqi)/1.05 Georgia,'Times New Roman',serif; color:var(--cream); letter-spacing:-.01em }
+  .wrule { align-self:stretch; height:1px; border:0; margin:.4cqi 0; background:#EDBD5288 }
+  .wsec { align-self:stretch; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:1.2cqi 2cqi }
+  .wsec h3 { margin:0 0 .5cqi; font:400 max(22px,2.75cqi)/1.15 Georgia,'Times New Roman',serif; color:var(--cream) }
+  .wresult { margin:0; font-weight:700; font-size:max(15px,1.35cqi); line-height:1.3; color:#FFF6DD; overflow-wrap:anywhere }
+  .wsponsor { margin:0; font-size:max(13px,1.1cqi); color:#F3D27A; overflow-wrap:anywhere }
+  .wcount { margin:.2cqi 0 0; font-size:max(13px,1.12cqi); color:#DCE6F1 }
+  .wtiers { display:flex; gap:max(6px,.6cqi); margin:.3cqi 0 1.1cqi }
+  .wbtn { border-radius:max(4px,.35cqi); font-family:inherit; font-weight:700; font-size:max(14px,1.3cqi); line-height:1.2; padding:max(8px,.8cqi) max(14px,1.9cqi); white-space:nowrap }
+  .wbtn.outline,.wbtn.tierbtn { background:transparent; border:1px solid var(--gilt); color:var(--cream) }
+  .wbtn.tierbtn { padding:max(7px,.65cqi) max(14px,1.35cqi) }
+  .wbtn.tierbtn[aria-pressed="true"] { background:var(--gilt); color:#1B1405 }
+  .wbtn.gold { background:linear-gradient(180deg,#F3CC6E,#D7A33B); border:1px solid #F7D98C; color:#1B1405 }
+  .wbtn.gold:disabled { background:#B08A4B; border-color:#B08A4B; color:#1B1405; opacity:1; filter:saturate(.7) brightness(.85) }
+  #wheelConfetti { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3 }
+  .resultname.pending { color:var(--muted); font-weight:400; font-style:italic }
+  .resultprize small.bywheel { color:#8A6A12; font-weight:600 }
+  #wheelLists textarea { min-height:88px }
+
   /* Presenter (full screen) mode */
   body.present { background:#0A2242 }
   body.present .bar nav,body.present .bar .secondary,body.present .recent,body.present .brand,body.present .pagehead h1 { display:none }
@@ -182,6 +227,14 @@
   body.present .face { font-size:clamp(52px,8vw,146px) }
   body.present .tier { font-size:15px }
   body.present .pick label { color:#C9D8EC }
+  body.present .titlerow { display:none }
+  body.present .wheelstage { width:min(100%,max(760px,calc((100dvh - 84px)*16/9))) }
+  @media(max-width:860px) {
+    .wheelstage { width:100%; aspect-ratio:auto; border-radius:12px }
+    .wheelgrid { position:relative; grid-template-columns:1fr; gap:22px; padding:30px 22px 26px }
+    .wheelsvg { width:min(100%,400px) }
+    .wheelpanel { gap:12px }
+  }
   @media(max-width:720px) {
     .bar { gap:10px; padding:10px 12px; flex-wrap:wrap }
     .brand { padding-right:12px }
@@ -209,7 +262,13 @@
     .sectionhead { margin:0 12px }
   }
   @media(max-width:360px) { .brand { border-right:0; padding-right:0 } }
-  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important } }
+  @media(max-width:480px) {
+    .wheelgrid { padding:26px 14px 22px }
+    .wsec { grid-template-columns:1fr }
+    .wsec .wbtn.gold { justify-self:start }
+    .drawtype label { padding:5px 10px }
+  }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important } .wheelsvg .seg path,.wheelsvg .seg text { transition:none } }
 </style>
 </head>
 <body data-phase="ready">
@@ -225,7 +284,10 @@
 </header>
 <main>
   <section id="stagePage" aria-labelledby="stageHeading">
-    <div class="pagehead"><h1 id="stageHeading">Draw stage</h1><span class="status" id="status">Awaiting entrants</span></div>
+    <div class="pagehead"><div class="titlerow"><h1 id="stageHeading">Draw stage</h1>
+      <div class="drawtype" role="radiogroup" aria-label="Draw type"><label><input type="radio" name="drawType" id="typeNames" value="names" checked>Name Randomizer</label><label><input type="radio" name="drawType" id="typeWheel" value="wheel">Wheel of Fortune</label></div></div>
+      <span class="status" id="status">Awaiting entrants</span></div>
+    <div id="nameMode">
     <div class="stage" id="stage">
       <canvas id="scenery" aria-hidden="true"></canvas>
       <div class="stageinner">
@@ -245,6 +307,53 @@
       <span class="count"><canvas class="glyph" data-icon="trophy" aria-hidden="true"></canvas><span><b id="totalDraws">0</b> drawn</span></span>
     </div><div class="draw-actions"><div class="pick"><label for="prizePick">Prize to draw</label><select id="prizePick"></select></div><button class="secondary" id="redraw" hidden title="Skip the absent winner for this prize and draw again">Redraw same prize</button><button class="primary" id="action">Add entrants</button></div>
       <p class="count" id="redrawHint" hidden>No other eligible entrant can win this prize.</p>
+    </div>
+    </div>
+    <div id="wheelMode" hidden>
+      <div class="wheelwrap"><div class="wheelstage" id="wheelStage">
+        <div class="wheelframe" aria-hidden="true"></div>
+        <div class="wheelgrid">
+          <div class="wheelcol">
+            <svg class="wheelsvg" id="wheelSvg" viewBox="0 0 600 600" role="img" aria-label="Wheel of Fortune">
+              <defs>
+                <linearGradient id="wgRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1BF"/><stop offset=".3" stop-color="#E8B84A"/><stop offset=".55" stop-color="#B8862B"/><stop offset=".8" stop-color="#F3D27A"/><stop offset="1" stop-color="#9C6B1C"/></linearGradient>
+                <radialGradient id="wgShadow"><stop offset=".82" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+                <radialGradient id="wgHub" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#A8701B"/></radialGradient>
+              </defs>
+              <circle cx="300" cy="308" r="298" fill="url(#wgShadow)"/>
+              <g id="ringSegs"></g>
+              <circle cx="300" cy="300" r="268" fill="none" stroke="url(#wgRim)" stroke-width="14"/>
+              <g id="rimDots" fill="#FFF6DD" opacity=".8"></g>
+              <circle cx="300" cy="300" r="139" fill="#07162A"/>
+              <g id="coreSegs"></g>
+              <circle cx="300" cy="300" r="127" fill="none" stroke="url(#wgRim)" stroke-width="9"/>
+              <circle cx="300" cy="300" r="31" fill="url(#wgHub)"/>
+              <circle cx="300" cy="300" r="23" fill="#0B1F3A"/>
+              <path d="M300 284Q302 298 316 300Q302 302 300 316Q298 302 284 300Q298 298 300 284Z" fill="#FFF0C6"/>
+              <path d="M300 47L283 11Q300 1 317 11Z" fill="#FFF0C6" stroke="#7A5A1E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M422 300L462 281Q474 300 462 319Z" fill="#FFF0C6" stroke="#7A5A1E" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <p class="wheelkey"><span>Outer ring: participants</span><span>Inner wheel: prizes</span></p>
+          </div>
+          <div class="wheelpanel">
+            <h2 class="wtitle">Holiday Raffle</h2>
+            <button class="wbtn outline" id="editLists" type="button">Edit lists</button>
+            <hr class="wrule">
+            <section class="wsec" aria-labelledby="nameDrawHead">
+              <div><h3 id="nameDrawHead">Participant draw</h3><p class="wresult" id="wheelName">No name drawn</p><p class="wcount" id="wheelNameCount">0 names available</p></div>
+              <button class="wbtn gold" id="spinName" type="button" title="Spin for name (N)">Spin for name</button>
+            </section>
+            <hr class="wrule">
+            <section class="wsec" aria-labelledby="prizeDrawHead">
+              <div><h3 id="prizeDrawHead">Prize draw</h3>
+                <div class="wtiers" role="group" aria-label="Prize group"><button class="wbtn tierbtn" id="tierBtnMajor" type="button" aria-pressed="false">Major</button><button class="wbtn tierbtn" id="tierBtnMinor" type="button" aria-pressed="true">Minor</button></div>
+                <p class="wresult" id="wheelPrize">No prize drawn</p><p class="wsponsor" id="wheelSponsor" hidden></p><p class="wcount" id="wheelPrizeCount">0 minor prizes available</p></div>
+              <button class="wbtn gold" id="spinPrize" type="button" title="Spin for prize (P)">Spin for prize</button>
+            </section>
+          </div>
+        </div>
+        <canvas id="wheelConfetti" aria-hidden="true"></canvas>
+      </div></div>
     </div>
     <div class="recent"><div class="sectionhead"><h2>Latest winner</h2><button class="link" id="viewHistory">View history →</button></div><div class="recentbody" id="latest"></div></div>
   </section>
@@ -297,6 +406,16 @@
   </div>
   <p class="notice" id="prizeNotice" role="status"><span id="prizeNoticeText"></span> <button class="link" id="undoPrize" hidden>Undo</button></p>
 </dialog>
+<dialog id="wheelLists" aria-labelledby="wheelListsTitle"><div class="dialoghead"><h2 id="wheelListsTitle">Edit lists</h2><button class="iconbtn" id="wheelListsClose" aria-label="Close lists">×</button></div>
+  <p class="hint">One entry per line. The Name Randomizer uses these same lists.</p>
+  <label for="wlNames">Participants</label><textarea id="wlNames" rows="6" spellcheck="false"></textarea><p id="wlNameStats" class="hint" aria-live="polite"></p><p id="wlWonHint" class="hint" hidden></p>
+  <label for="wlMajor">Major prizes</label><textarea id="wlMajor" rows="4" spellcheck="false" aria-describedby="wlPrizeHint"></textarea>
+  <label for="wlMinor">Minor prizes</label><textarea id="wlMinor" rows="4" spellcheck="false" aria-describedby="wlPrizeHint"></textarea>
+  <p class="hint" id="wlPrizeHint">A number at the start sets the quantity, as in "2 Tote Bag". Put the sponsor after a | sign, as in "JBL Go 5 speaker | Neil". Prizes you keep keep their images.</p>
+  <button class="link" id="wlFullForm" type="button">Prize images: open the full prize form</button>
+  <p class="notice" id="wlNotice" role="status"></p>
+  <div class="actionrow"><button class="secondary" id="wlCancel" type="button">Cancel</button><button class="primary" id="wlSave" type="button" style="margin-left:auto">Save lists</button></div>
+</dialog>
 <dialog id="confirmReset" aria-labelledby="resetTitle"><h2 id="resetTitle">Start a new session?</h2><p class="hint">This clears the winner history, so every prize can be drawn again. Your participant list and prize list stay ready for the next draw.</p><div class="actionrow"><button class="secondary" id="cancelReset">Keep session</button><button class="primary" id="reset">Start new session</button></div></dialog>
 <script>
 'use strict';
@@ -338,9 +457,9 @@ function lockedWinners() {
   const won = new Set(model.history.map(entry => keyOf(entry.name)));
   return model.names.filter(name => won.has(keyOf(name)));
 }
-function rosterFromEditor() {
+function rosterFromEditor(text=el('names').value) {
   const locked = lockedWinners(), lockedKeys = new Set(locked.map(keyOf));
-  const typed = parseNames(el('names').value).names.filter(name => !lockedKeys.has(keyOf(name)));
+  const typed = parseNames(text).names.filter(name => !lockedKeys.has(keyOf(name)));
   return [...typed, ...locked];
 }
 function randomIndex(count) {
@@ -472,7 +591,7 @@ function prizeSay(text,undo=false) { el('prizeNoticeText').textContent=text; el(
 const prizesOpen = () => model.prizes.some(p => remaining(p));
 function listChanged(hadOpen) {
   if (model.phase==='ready' && !hadOpen && !model.currentId) advancePrize();
-  storePrizes(); renderPrizeList(); sync();
+  wheelInvalidate(); storePrizes(); renderPrizeList(); sync();
 }
 function addPrizes(list,source='') {
   const hadOpen=prizesOpen();
@@ -544,9 +663,11 @@ function historyRows(box,entries) {
   for (const entry of entries) {
     const row=document.createElement('div'), num=document.createElement('span'), name=document.createElement('span'), prize=document.createElement('span');
     row.className='resultrow'; num.className='roundnum'; num.textContent=roundNumber(entry.round); num.setAttribute('aria-label','Round '+entry.round);
-    name.className='resultname'; name.textContent=entry.name; prize.className='resultprize';
+    // A wheel row can hold a prize before its name is spun.
+    name.className='resultname'+(entry.name ? '' : ' pending'); name.textContent=entry.name||'Name not drawn yet'; prize.className='resultprize';
     const words=document.createElement('span'); words.textContent=entry.prize.text;
     const note=(className,text) => { const small=document.createElement('small'); small.className=className; small.textContent=text; words.append(small); };
+    if (entry.source==='wheel') note('bywheel','Wheel of Fortune');
     if (entry.prize.tier) note('bytier',tierText(entry.prize));
     if (entry.prize.sponsor) note('bysponsor','Sponsored by '+entry.prize.sponsor);
     if (entry.prize.image) {
@@ -559,7 +680,7 @@ function historyRows(box,entries) {
   }
 }
 function showHistory(visible) {
-  if (model.phase==='rolling') return;
+  if (busy()) return;
   el('historyPage').hidden=!visible; el('stagePage').hidden=visible;
   el(visible?'historyTab':'stageTab').setAttribute('aria-current','page');
   el(visible?'stageTab':'historyTab').removeAttribute('aria-current');
@@ -571,10 +692,12 @@ function sync() {
   const pool=rolling?candidatesForPrize(eligible).length:eligible.length;
   const exhausted=model.names.length>0 && !pool;
   const prizesDone=model.prizes.length>0 && !model.prizes.some(p => remaining(p));
-  document.body.dataset.phase=model.phase;
+  const spinning=wheelBusy(), onWheel=wheel.mode==='wheel';
+  document.body.dataset.phase=spinning ? 'rolling' : model.phase;
   el('eligible').textContent=pool; el('totalDraws').textContent=model.history.length;
   el('round').textContent='Round '+roundNumber(model.history.length+(won?0:1));
-  el('status').textContent=rolling?'Drawing':exhausted?'All entrants have won':won?'Winner drawn':!pool?'Awaiting entrants':prizesDone?'All prizes drawn':'Ready to draw';
+  el('status').textContent=onWheel ? (spinning?'Spinning':exhausted?'All entrants have won':!model.names.length?'Awaiting entrants':prizesDone?'All prizes drawn':'Ready to spin')
+    : rolling?'Drawing':exhausted?'All entrants have won':won?'Winner drawn':!pool?'Awaiting entrants':prizesDone?'All prizes drawn':'Ready to draw';
   el('stageState').textContent=rolling?'Drawing a winner':won?'Winner':pool?'Ready to draw':'Waiting for entrants';
   const action=el('action');
   action.disabled=rolling;
@@ -583,7 +706,7 @@ function sync() {
   redraw.hidden=!won;
   redraw.disabled=!won || !candidatesForPrize(eligible,keyOf(model.history.at(-1).name)).length;
   el('redrawHint').hidden=!won || !redraw.disabled;
-  for (const id of ['entrantsBtn','prizesBtn','historyTab','viewHistory']) el(id).disabled=rolling;
+  for (const id of ['entrantsBtn','prizesBtn','historyTab','viewHistory','typeNames','typeWheel']) el(id).disabled=rolling||spinning;
   const shown=stageView(), tier=el('stageTier');
   putPrize(el('stagePrize'),el('stageImage'),el('stageText'),shown);
   putCredit(el('stageCredit'),shown);
@@ -591,17 +714,19 @@ function sync() {
   tier.hidden=!shown.tier; tier.className='tier'+(shown.tier?' '+shown.tier:''); tier.textContent=tierText(shown);
   fillPicker();
   historyRows(el('latest'),model.history.slice(-1));
+  wheelSync();
 }
 let draftImage='', draftCredit=null, altSuggestion='', editingId=null, lastTier='major';
 let importVersion=0, imageVersion=0, searchVersion=0, loadingRoster=false, loadingImage=false;
 function canSave() { el('save').disabled=loadingRoster; el('savePrize').disabled=loadingImage; }
-function rosterStats() {
-  const list=parseNames(el('names').value), locked=lockedWinners(), lockedKeys=new Set(locked.map(keyOf));
+// Shared by the Entrants form and the wheel's Edit lists dialog (field, stats line, won hint).
+function rosterStats(field='names',stats='rosterStats',won='wonHint') {
+  const list=parseNames(el(field).value), locked=lockedWinners(), lockedKeys=new Set(locked.map(keyOf));
   const repeats=list.names.filter(name=>lockedKeys.has(keyOf(name))).length, open=list.names.length-repeats;
   let suffix=list.duplicates?' · '+list.duplicates+' duplicate '+(list.duplicates===1?'entry':'entries')+' combined':'';
   if (repeats) suffix+=' · '+repeats+' already won, '+(repeats===1?'stays':'stay')+' excluded';
-  el('rosterStats').textContent=open+' unique '+(open===1?'entrant':'entrants')+suffix;
-  const hint=el('wonHint'); hint.hidden=!locked.length;
+  el(stats).textContent=open+' unique '+(open===1?'entrant':'entrants')+suffix;
+  const hint=el(won); hint.hidden=!locked.length;
   if (locked.length) {
     const shown=locked.slice(0,5).join(', '), more=locked.length>5?' (+ '+(locked.length-5)+' more)':'';
     hint.textContent=locked.length+' previous '+(locked.length===1?'winner is':'winners are')+' kept out of this list and cannot win again: '+shown+more+'.';
@@ -630,7 +755,7 @@ function clearResults() {
 }
 // ---- Entrants dialog
 function openEntrants() {
-  if (model.phase==='rolling') return;
+  if (busy()) return;
   const lockedKeys=new Set(lockedWinners().map(keyOf));
   el('names').value=model.names.filter(name=>!lockedKeys.has(keyOf(name))).join('\n'); el('rule').value=model.rule;
   el('rule').disabled=!!model.history.length;
@@ -661,12 +786,12 @@ el('rosterFile').onchange=async e=>{
 el('save').onclick=()=>{
   model.names=rosterFromEditor();
   if (!model.history.length) model.rule=el('rule').value;
-  el('settings').close(); sync();
+  wheelInvalidate(); el('settings').close(); sync();
 };
 // ---- Prize list dialog
 function showList() { el('listView').hidden=false; el('editView').hidden=true; renderPrizeList(); }
 function openPrizes() {
-  if (model.phase==='rolling') return;
+  if (busy()) return;
   prizeSay(''); el('prizePaste').value=''; el('prizeImport').value=''; el('bulk').open=false;
   showList(); el('prizeDialog').showModal();
 }
@@ -841,6 +966,7 @@ el('reset').onclick=()=>{
   el('historyList').replaceChildren();
   stopConfetti(); model.history=[]; model.skippedThisPrize.clear(); model.drawPrize=null; model.phase='ready'; model.rule='once';
   model.currentId=''; advancePrize();
+  wheel.last={name:'',prize:null}; wheelInvalidate();
   el('announce').textContent='New session started.'; setFace('Who will win?'); showHistory(false); sync(); openEntrants();
 };
 el('historyTab').onclick=el('viewHistory').onclick=()=>showHistory(true);
@@ -1011,7 +1137,7 @@ el('sound').onclick=()=>{
   icon.dataset.icon=model.muted?'muted':'sound'; paintIcon(icon);
 };
 el('full').onclick=async()=>{
-  try { if(document.fullscreenElement) await document.exitFullscreen(); else { if(model.phase!=='rolling') showHistory(false); await document.documentElement.requestFullscreen(); } }
+  try { if(document.fullscreenElement) await document.exitFullscreen(); else { if(!busy()) showHistory(false); await document.documentElement.requestFullscreen(); } }
   catch { el('pageNotice').textContent='Full screen is unavailable in this window. Open Raffle.html directly in Edge or Chrome.'; }
 };
 document.addEventListener('fullscreenchange',()=>{
@@ -1022,12 +1148,12 @@ document.addEventListener('fullscreenchange',()=>{
 });
 let confettiFrame=0;
 function stopConfetti() {
-  cancelAnimationFrame(confettiFrame); const canvas=el('confetti'), ctx=canvas.getContext('2d');
-  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height);
+  cancelAnimationFrame(confettiFrame);
+  for (const id of ['confetti','wheelConfetti']) { const canvas=el(id), ctx=canvas.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); }
 }
-function celebrate() {
+function celebrate(canvas=el('confetti')) {
   stopConfetti(); if(motion.matches) return;
-  const canvas=el('confetti'),w=canvas.clientWidth,h=canvas.clientHeight,ctx=surface(canvas,w,h);
+  const w=canvas.clientWidth,h=canvas.clientHeight,ctx=surface(canvas,w,h);
   const colors=['#2A7EF4','#08B38B','#7C4CE4','#FBA20A','#05B4C6','#EFB526','#FFFFFF'];
   const pieces=Array.from({length:110},(_,i)=>{
     const side=i%2===0?1:-1;
@@ -1085,12 +1211,249 @@ el('action').onclick=()=>{
   if(model.phase==='rolling') return;
   if(model.names.length && !eligibleNames().length) { el('confirmReset').showModal(); return; }
   // Next prize: the picker stays on a prize until all its winners are drawn, then moves to the next prize in the list.
-  if(model.phase==='winner') {
-    stopConfetti(); model.skippedThisPrize.clear(); model.phase='ready'; model.drawPrize=null; setFace('Who will win?'); sync(); return;
-  }
+  if(model.phase==='winner') { clearWinnerStage(); sync(); return; }
   if(model.names.length) startDraw(); else openEntrants();
 };
-loadPrizes(); advancePrize(); sync(); drawScenery();
+function clearWinnerStage() {
+  stopConfetti(); model.skippedThisPrize.clear(); model.phase='ready'; model.drawPrize=null; setFace('Who will win?');
+}
+// ---- Wheel of Fortune: two wheels on one axis. The outer ring holds the eligible names (pointer at 12 o'clock),
+// the inner wheel one slice per prize still to draw in the chosen group (pointer at 3 o'clock). Both draw types
+// share the entrants, the prize list and the winner history; a name spin and a prize spin fill one history row.
+const SVG_NS='http://www.w3.org/2000/svg';
+const WHEELS={
+  name:{group:'ringSegs',fill0:141,r0:141,r1:261,pad:9,pointer:0,colors:['#0E2747','#24507B','#2A6650','#6E2C4A'],ink:'#FFF0C6',maxSize:17,minSize:10,blank:16},
+  prize:{group:'coreSegs',fill0:0,r0:36,r1:123,pad:6,pointer:90,colors:['#F2C75C','#B07A22','#E7B53E','#C99232'],ink:'#241604',maxSize:16,minSize:10,blank:8}
+};
+const wheel={mode:'names',tier:'minor',spinning:{name:false,prize:false},rot:{name:0,prize:0},hit:{name:-1,prize:-1},
+  items:{name:[],prize:[]},sig:{name:null,prize:null},last:{name:'',prize:null}};
+const wheelBusy = () => wheel.spinning.name || wheel.spinning.prize;
+const busy = () => model.phase==='rolling' || wheelBusy();
+// A list change, a new session or a draw type switch drops the highlighted result, so the wheels rebuild from the lists.
+function wheelInvalidate() { for (const kind of ['name','prize']) if (!wheel.spinning[kind]) wheel.hit[kind]=-1; }
+// Prize slices: one per winner still to draw, dealt round-robin so a prize's slices spread around the wheel.
+function wheelItems(kind) {
+  if (kind==='name') return eligibleNames();
+  const left=orderedPrizes().filter(p => p.tier===wheel.tier).map(p => ({p,n:remaining(p)})), units=[];
+  for (let round=0;left.some(x => x.n>round);round++) for (const x of left) if (x.n>round) units.push(x.p);
+  return units;
+}
+const wheelPoint = (r,deg) => { const t=deg*Math.PI/180; return (300+r*Math.sin(t)).toFixed(2)+' '+(300-r*Math.cos(t)).toFixed(2); };
+// Angles run clockwise from 12 o'clock. r0 = 0 gives a pie slice.
+function sectorPath(r0,r1,a0,a1) {
+  const large=a1-a0>180 ? 1 : 0, outer='M'+wheelPoint(r1,a0)+'A'+r1+' '+r1+' 0 '+large+' 1 '+wheelPoint(r1,a1);
+  return r0>0 ? outer+'L'+wheelPoint(r0,a1)+'A'+r0+' '+r0+' 0 '+large+' 0 '+wheelPoint(r0,a0)+'Z' : outer+'L300 300Z';
+}
+const measure=document.createElement('canvas').getContext('2d');
+// Width of the text at 1px; text width grows in step with the font size.
+function unitWidth(text) { measure.font='700 100px Calibri, Carlito, Arial, sans-serif'; return measure.measureText(text).width/100; }
+function truncateTo(text,room,size) {
+  let cut=text;
+  while (cut.length>1 && unitWidth(cut+'…')*size>room) cut=cut.slice(0,-1);
+  return cut.trimEnd()+'…';
+}
+// One line when it reads well; otherwise two lines split at the best space; otherwise one shortened line.
+function wheelLabel(text,room,arc,spec) {
+  const cap1=Math.min(spec.maxSize,arc*.62), s1=Math.min(cap1,room/unitWidth(text));
+  if (s1>=cap1*.8 || s1>=13) return {lines:[text],size:s1};
+  const words=text.split(' '), cap2=Math.min(spec.maxSize,arc*.4);
+  let best=null;
+  if (words.length>1 && cap2>=spec.minSize) for (let k=1;k<words.length;k++) {
+    const a=words.slice(0,k).join(' '), b=words.slice(k).join(' '), size=Math.min(cap2,room/Math.max(unitWidth(a),unitWidth(b)));
+    if (!best || size>best.size) best={lines:[a,b],size};
+  }
+  if (best && best.size>=spec.minSize && best.size>s1) return best;
+  return s1>=spec.minSize ? {lines:[text],size:s1} : {lines:[truncateTo(text,room,spec.minSize)],size:spec.minSize};
+}
+function setRotation(kind,deg) { el(WHEELS[kind].group).setAttribute('transform','rotate('+deg.toFixed(3)+' 300 300)'); }
+function renderWheel(kind) {
+  const spec=WHEELS[kind], group=el(spec.group), items=wheelItems(kind);
+  group.classList.remove('decided');
+  group.querySelectorAll('.hitline').forEach(node => node.remove());
+  group.querySelectorAll('.hit').forEach(node => node.classList.remove('hit'));
+  const sig=items.map(item => kind==='name' ? item : item.id+'\u0001'+prizeName(item)).join('\n');
+  if (sig===wheel.sig[kind]) return;
+  wheel.sig[kind]=sig; wheel.items[kind]=items;
+  const count=items.length||spec.blank, seg=360/count, mid=(spec.r0+spec.r1)/2, arc=mid*seg*Math.PI/180, frag=document.createDocumentFragment();
+  for (let i=0;i<count;i++) {
+    const g=document.createElementNS(SVG_NS,'g'), path=document.createElementNS(SVG_NS,'path');
+    let color=spec.colors[i%spec.colors.length];
+    if (count>1 && i===count-1 && color===spec.colors[0]) color=spec.colors[(i+2)%spec.colors.length];
+    g.setAttribute('class','seg'); path.setAttribute('fill',color);
+    path.setAttribute('d',sectorPath(spec.fill0,spec.r1,i*seg,count===1 ? 359.99 : (i+1)*seg)); g.append(path);
+    if (items.length && arc*.9>=spec.minSize) {
+      const label=wheelLabel(kind==='name' ? items[i] : prizeName(items[i]),spec.r1-spec.r0-2*spec.pad,arc,spec);
+      const text=document.createElementNS(SVG_NS,'text'), angle=(i+.5)*seg, flip=angle>180, x=String(flip ? 300-mid : 300+mid);
+      // Labels run along the radius; on the left half they are turned round so they never read upside down.
+      text.setAttribute('transform','rotate('+(flip ? angle+90 : angle-90).toFixed(3)+' 300 300)');
+      text.setAttribute('x',x); text.setAttribute('y','300'); text.setAttribute('text-anchor','middle'); text.setAttribute('dominant-baseline','central');
+      text.setAttribute('font-size',label.size.toFixed(1)); text.setAttribute('fill',spec.ink);
+      if (label.lines.length===1) text.textContent=label.lines[0];
+      else label.lines.forEach((line,n) => { const span=document.createElementNS(SVG_NS,'tspan'); span.setAttribute('x',x); span.setAttribute('dy',n ? '1.1em' : '-.55em'); span.textContent=line; text.append(span); });
+      g.append(text);
+    }
+    frag.append(g);
+  }
+  group.replaceChildren(frag);
+  setRotation(kind,wheel.rot[kind]);
+}
+function markHit(kind,index) {
+  const group=el(WHEELS[kind].group), seg=group.children[index];
+  if (!seg) return;
+  group.classList.add('decided'); seg.classList.add('hit');
+  const line=document.createElementNS(SVG_NS,'path'); line.setAttribute('class','hitline'); line.setAttribute('d',seg.firstChild.getAttribute('d'));
+  group.append(line);
+}
+function wheelSync() {
+  for (const kind of ['name','prize']) if (!wheel.spinning[kind] && wheel.hit[kind]<0) renderWheel(kind);
+  const names=eligibleNames().length, units=wheelItems('prize').length, last=wheel.last.prize;
+  const plural=(n,one,many) => n+' '+(n===1 ? one : many);
+  el('wheelName').textContent=wheel.spinning.name ? 'Spinning…' : wheel.last.name||'No name drawn';
+  el('wheelNameCount').textContent=plural(names,'name','names')+' available';
+  el('wheelPrize').textContent=wheel.spinning.prize ? 'Spinning…' : last ? prizeName(last) : 'No prize drawn';
+  const sponsor=!wheel.spinning.prize && last ? last.sponsor : '';
+  el('wheelSponsor').hidden=!sponsor; el('wheelSponsor').textContent=sponsor ? 'Sponsored by '+sponsor : '';
+  el('wheelPrizeCount').textContent=plural(units,wheel.tier+' prize',wheel.tier+' prizes')+' available';
+  el('spinName').disabled=wheel.spinning.name || !names;
+  el('spinPrize').disabled=wheel.spinning.prize || !units;
+  for (const [tier,id] of [['major','tierBtnMajor'],['minor','tierBtnMinor']]) { el(id).setAttribute('aria-pressed',String(wheel.tier===tier)); el(id).disabled=wheel.spinning.prize; }
+  el('editLists').disabled=wheelBusy();
+  el('wheelSvg').setAttribute('aria-label','Wheel of Fortune. Outer ring: '+plural(names,'participant','participants')+'. Inner wheel: '+plural(units,wheel.tier+' prize',wheel.tier+' prizes')+'.');
+}
+// The name half and the prize half of a wheel draw share one history row, whichever is spun first.
+// A name goes to the oldest prize still waiting for a winner, so every prize spun is awarded. A prize goes to the
+// latest name only while that row is still open; spinning a second name (an absent winner) leaves the first name-only.
+function recordWheel(kind,value) {
+  if (kind==='name') {
+    const waiting=model.history.find(h => h.source==='wheel' && !h.name);
+    wheel.last.name=value;
+    if (waiting) waiting.name=value; else model.history.push({round:model.history.length+1,name:value,prize:emptyPrize(),source:'wheel'});
+    el('announce').textContent=waiting ? value+' wins '+prizeName(waiting.prize)+'.' : 'Name drawn: '+value+'.';
+  } else {
+    const last=model.history.at(-1), open=!!last && last.source==='wheel' && !!last.name && !last.prize.id;
+    const prize={...value,seq:drawnCount(value.id)+1};
+    wheel.last.prize=prize;
+    if (open) last.prize=prize; else model.history.push({round:model.history.length+1,name:'',prize,source:'wheel'});
+    el('announce').textContent=(open ? last.name+' wins ' : 'Prize drawn: ')+prizeName(prize)+(prize.sponsor ? ', sponsored by '+prize.sponsor : '')+'.';
+  }
+}
+function spinWheel(kind) {
+  if (wheel.mode!=='wheel' || wheel.spinning[kind] || model.phase==='rolling' || el('stagePage').hidden || document.querySelector('dialog[open]')) return;
+  wheel.hit[kind]=-1; renderWheel(kind);
+  const spec=WHEELS[kind], items=wheel.items[kind];
+  if (!items.length) { sync(); return; }
+  audioReady();
+  // The result is picked first (crypto random); the wheel then turns so that slice stops under its pointer.
+  const n=items.length, seg=360/n, index=randomIndex(n), pick=items[index], jitter=(randomIndex(1001)/1000-.5)*.7*seg;
+  const from=wheel.rot[kind], base=spec.pointer-(index+.5)*seg-jitter, turns=motion.matches ? 0 : 5+randomIndex(3);
+  const to=base+360*Math.ceil((from+360*turns-base)/360);
+  wheel.spinning[kind]=true; stopConfetti(); sync();
+  el('announce').textContent=kind==='name' ? 'Spinning for a name.' : 'Spinning for a '+wheel.tier+' prize.';
+  const finish=() => {
+    wheel.rot[kind]=((to%360)+360)%360; setRotation(kind,wheel.rot[kind]);
+    wheel.spinning[kind]=false; wheel.hit[kind]=index; markHit(kind,index);
+    recordWheel(kind,pick); sync(); fanfare(); celebrate(el('wheelConfetti'));
+  };
+  if (motion.matches) { setTimeout(finish,600); return; }
+  const start=performance.now(), duration=5600;
+  let lastSlice=null, lastTick=0;
+  const frame=now => {
+    const t=Math.min(1,(now-start)/duration), turned=from+(to-from)*(1-Math.pow(1-t,4));
+    setRotation(kind,turned);
+    const slice=Math.floor((((spec.pointer-turned)%360+360)%360)/seg);
+    if (slice!==lastSlice) { if (lastSlice!==null && now-lastTick>40) { tick(t); lastTick=now; } lastSlice=slice; }
+    if (t<1) requestAnimationFrame(frame); else finish();
+  };
+  requestAnimationFrame(frame);
+}
+el('spinName').onclick=() => spinWheel('name');
+el('spinPrize').onclick=() => spinWheel('prize');
+for (const [tier,id] of [['major','tierBtnMajor'],['minor','tierBtnMinor']]) el(id).onclick=() => {
+  if (wheel.spinning.prize || wheel.tier===tier) return;
+  wheel.tier=tier; wheel.hit.prize=-1; sync();
+};
+// Keyboard: N spins for a name, P for a prize (wheel view only, never while typing or with a dialog open).
+document.addEventListener('keydown',e => {
+  if (wheel.mode!=='wheel' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const key=e.key.toLowerCase();
+  if (key==='n' || key==='p') { e.preventDefault(); spinWheel(key==='n' ? 'name' : 'prize'); }
+});
+for (let i=0;i<24;i++) {
+  const dot=document.createElementNS(SVG_NS,'circle'), [x,y]=wheelPoint(268,i*15+7.5).split(' ');
+  dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.setAttribute('r','2.2'); el('rimDots').append(dot);
+}
+// Draw type: which stage shows. Kept in this browser.
+const TYPE_KEY='dna-raffle-draw-type';
+function showDrawType(type) {
+  wheel.mode=type;
+  el('nameMode').hidden=type==='wheel'; el('wheelMode').hidden=type!=='wheel';
+  el(type==='wheel' ? 'typeWheel' : 'typeNames').checked=true;
+}
+function setDrawType(type) {
+  if (busy()) { showDrawType(wheel.mode); return; }
+  if (model.phase==='winner') clearWinnerStage();
+  stopConfetti(); wheelInvalidate(); showDrawType(type==='wheel' ? 'wheel' : 'names');
+  try { localStorage.setItem(TYPE_KEY,wheel.mode); } catch { /* Storage is off: the choice lasts until the page closes. */ }
+  sync();
+}
+function loadDrawType() {
+  let saved='';
+  try { saved=localStorage.getItem(TYPE_KEY)||''; } catch { /* Storage is off: start on the Name Randomizer. */ }
+  showDrawType(saved==='wheel' ? 'wheel' : 'names');
+}
+for (const id of ['typeNames','typeWheel']) el(id).onchange=e => { if (e.target.checked) setDrawType(e.target.value); };
+// ---- Edit lists (wheel): participants plus major and minor prizes, one per line, written back to the shared lists.
+const prizeLine = p => (p.quantity>1 ? p.quantity+' ' : '')+prizeName(p)+(p.sponsor ? ' | '+p.sponsor : '');
+const sameText = (a,b) => clean(a).toLowerCase()===clean(b).toLowerCase();
+const listFields = () => ['wlNames','wlMajor','wlMinor'].map(id => el(id).value).join('\u0000');
+let wlConfirm='', wlOpened='';
+function openWheelLists() {
+  if (busy()) return;
+  const lockedKeys=new Set(lockedWinners().map(keyOf));
+  el('wlNames').value=model.names.filter(name => !lockedKeys.has(keyOf(name))).join('\n');
+  el('wlMajor').value=model.prizes.filter(p => p.tier==='major').map(prizeLine).join('\n');
+  el('wlMinor').value=model.prizes.filter(p => p.tier==='minor').map(prizeLine).join('\n');
+  wlConfirm=''; wlOpened=listFields(); el('wlNotice').textContent='';
+  rosterStats('wlNames','wlNameStats','wlWonHint');
+  el('wheelLists').showModal();
+}
+// A prize line that matches a listed prize (same group first, then the other group) keeps that prize's id, image and credit.
+function planPrizeLists() {
+  const used=new Set(), next=[];
+  const find=(text,tier) => model.prizes.find(p => !used.has(p.id) && p.tier===tier && sameText(prizeName(p),text))
+    || model.prizes.find(p => !used.has(p.id) && sameText(prizeName(p),text));
+  for (const [tier,field] of [['major','wlMajor'],['minor','wlMinor']]) {
+    for (const row of parsePrizeText(el(field).value)) {
+      const match=find(row.text,tier), quantity=row.quantity>=1 && row.quantity<=99 ? row.quantity : 1;
+      if (match) { used.add(match.id); next.push({...match,tier,quantity,sponsor:clean(row.sponsor,120)}); }
+      else { const prize=cleanPrize({...row,tier,id:''}); if (prize) next.push(prize); }
+    }
+  }
+  return {prizes:next,removed:model.prizes.filter(p => !used.has(p.id))};
+}
+el('wlSave').onclick=() => {
+  const plan=planPrizeLists(), lost=plan.removed.filter(p => p.image), key=lost.map(p => p.id).join();
+  if (lost.length && wlConfirm!==key) {
+    wlConfirm=key;
+    el('wlNotice').textContent='This removes '+(lost.length===1 ? 'a prize' : lost.length+' prizes')+' with an image: '+lost.map(prizeName).join(', ')+'. Select Save lists again to confirm.';
+    return;
+  }
+  const hadOpen=prizesOpen();
+  model.names=rosterFromEditor(el('wlNames').value);
+  model.prizes=plan.prizes;
+  el('wheelLists').close(); listChanged(hadOpen);
+  el('announce').textContent='Lists saved.';
+};
+for (const id of ['wlNames','wlMajor','wlMinor']) el(id).addEventListener('input',() => { wlConfirm=''; el('wlNotice').textContent=''; });
+el('wlNames').addEventListener('input',() => rosterStats('wlNames','wlNameStats','wlWonHint'));
+el('wlCancel').onclick=el('wheelListsClose').onclick=() => el('wheelLists').close();
+el('wlFullForm').onclick=() => {
+  if (listFields()!==wlOpened) { el('wlNotice').textContent='Save or cancel the changes here first, then open the prize form.'; return; }
+  el('wheelLists').close(); openPrizes();
+};
+el('editLists').onclick=openWheelLists;
+loadPrizes(); advancePrize(); loadDrawType(); sync(); drawScenery();
 </script>
 </body>
 </html>
